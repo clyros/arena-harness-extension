@@ -1,0 +1,38 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Parse every script and the manifest
+        run: node installer/check-extension.js
+      - name: Structural checks
+        run: npm run verify
+      - name: Unit suite
+        run: npm test
+      - name: Smoke-test native host
+        run: node tools/smoke-host.js
+      - name: Build Firefox package
+        run: node installer/build-firefox.js
+      - name: Build Chromium package
+        run: node installer/build-chromium.js

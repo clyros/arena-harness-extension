@@ -1,0 +1,24 @@
+Arena Harness
+=============
+
+Copyright (c) 2026 Clyros (github.com/clyros) and Arena Harness contributors.
+
+Brand artwork
+-------------
+The Arena Harness brand mark (docs/assets/logo.svg and docs/assets/logo.png,
+and the derived extension/icons/icon16.png, icon48.png and icon128.png) is a
+vector redraw of artwork supplied by the project owner for this project.
+It is an original work created for Arena Harness, contains no third-party
+artwork, fonts or stock imagery, and is distributed with this project under
+the MIT License (see LICENSE).
+
+Third-party notices
+-------------------
+- Appearance fonts (Space Grotesk, Bodoni Moda, DM Mono) are used under the
+  SIL Open Font License 1.1. Their license texts are distributed alongside
+  the font files in extension/appearance/fonts/.
+- Public-domain paintings embedded in extension/appearance/runtime.js and
+  extension/appearance/appearance.css are identified in the source
+  comments of those files.
+- This project began as a copy of webchat-harness-fork 0.15.7; see
+  docs/CHANGES.md for what is preserved and what was changed.

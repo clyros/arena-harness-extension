@@ -1,0 +1,5 @@
+const TYPES={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"};const MAX_BYTES=10485760;
+function firstImage(result){for(const block of Array.isArray(result.content)?result.content:[]){if(block?.type!=="image"||!Object.prototype.hasOwnProperty.call(TYPES,block.mimeType)||typeof block.data!=="string")continue;
+if(block.data.length>Math.ceil(MAX_BYTES/3)*4)continue;const bytes=Buffer.from(block.data,"base64");if(!bytes.length||bytes.toString("base64")!==block.data||bytes.length>MAX_BYTES)continue;return {name:"mcp-image."+Reflect.get(TYPES,block.mimeType),mime:block.mimeType,size:bytes.length,data:block.data};}return null;}module.exports={firstImage};
+module.exports.imageFields=result=>{const attachment=firstImage(result);return attachment?{attachment}:{};};function sendImage(send,id,image){if(!image)return;const parts=Math.ceil(image.data.length/240000);for(let part=0;part<parts;part++)send({type:"attachment",id,...image,part,parts,data:image.data.slice(part*240000,(part+1)*240000)});}module.exports.sendImage=sendImage;
+

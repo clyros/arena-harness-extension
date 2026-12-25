@@ -1,0 +1,2 @@
+const test=require('node:test'),assert=require('node:assert/strict');const {createReliableExecution}=require('../../host/reliable-execution');test('completion preserves error text',()=>{let saved;const journal={claim:()=>({kind:'new',ownerToken:'x'}),finish:(c,t,o,k)=>{saved=o;return {results:[{kind:k,resultId:'r'}]};}};const s=createReliableExecution({journal,normalize:()=>({}),send:()=>{}});s.prepare({id:'a',reliability:{version:1}});s.capture({type:'exit',id:'a',status:'spawn_error',error:'missing'});assert.equal(saved.error,'missing');});
+

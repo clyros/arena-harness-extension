@@ -1,0 +1,16 @@
+{
+  "name": "arena-harness",
+  "version": "1.3.1",
+  "private": true,
+  "license": "MIT",
+  "description": "Standalone Arena.ai browser extension (Agent Mode + Direct): file, shell and MCP tools through the site's own chat, with a Node native host.",
+  "scripts": {
+    "test": "node tools/test.js",
+    "check": "node installer/check-extension.js && npm test",
+    "install-host": "node host/install.js",
+    "uninstall-host": "node host/install.js --uninstall",
+    "verify": "node tools/verify.js",
+    "smoke-host": "node tools/smoke-host.js",
+    "release": "node tools/release.js"
+  }
+}

@@ -1,0 +1,134 @@
+/* Applied to the chat site's own DOM, whatever the site: hides what the tool cards replace. What belongs to one site
+   only is in providers/<id>/page.css. */
+
+/* The sentinel code block keeps its place in the message but only shows the card. */
+.dsx-block {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+.dsx-block > :not(dsx-card) {
+  display: none !important;
+}
+
+/* Hidden messages that carry command results to the model. */
+.dsx-hidden {
+  display: none !important;
+}
+
+/* A user bubble that is only an injected result. The provider marks the row when it reads the transport
+   syntax, so hiding does not depend on finding the site's bubble by walking up the DOM. This is what keeps
+   a result submitted late from flashing as a new user card before the next scrub pass. */
+.dsx-injected-row {
+  display: none !important;
+}
+
+/* A transport block the display scrub has hidden. It stays in the DOM (and in textContent) so a later
+   adoption pass can still read the call; only its drawing is suppressed. */
+.dsx-tag-hidden {
+  display: none !important;
+}
+
+/* A transport interruption is a one-turn notice. It used to be an unstyled, unclassified alert appended to
+   the body, so it stayed on screen for the rest of the session and read as a message from the assistant. */
+.dsx-transport-warning {
+  position: fixed !important;
+  right: calc(16px + var(--dsx-terminal-width, 0px)) !important;
+  bottom: 58px !important;
+  z-index: 2147483000 !important;
+  max-width: 360px !important;
+  padding: 10px 14px !important;
+  border: 1px solid rgba(251, 113, 133, 0.42) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.22) 0%, rgba(16, 20, 38, 0.72) 100%) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 36px rgba(2, 6, 20, 0.48) !important;
+  color: #fecdd3 !important;
+  font: 500 12px/16px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  text-align: left !important;
+  white-space: normal !important;
+  animation: dsx-notice-in 200ms var(--dsx-ease-spring, cubic-bezier(0.22, 1.15, 0.36, 1)) !important;
+}
+
+@keyframes dsx-notice-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dsx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The marker sits in the composer while a result is being sent. It is synthetic text, so it is never shown: on a
+   contenteditable composer (Arena's, Claude's) it stayed visible for seconds, and the user read it as a stuck
+   message. */
+textarea[data-dsx-sending],
+[contenteditable="true"][data-dsx-sending] {
+  color: transparent !important;
+  caret-color: transparent !important;
+}
+
+/* The side terminal docks on the right and the whole app shrinks to make room for it: terminal.js sets the
+   width. The app's root is pinned to the space that is left. The transform makes it the containing block of
+   everything fixed inside it (the composer, the sidebar), so those shrink with it instead of staying under
+   the terminal. If the page has no #root, the body gets the margin instead. */
+html[data-dsx-terminal] #root {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(100vw - var(--dsx-terminal-width, 0px)) !important;
+  max-width: calc(100vw - var(--dsx-terminal-width, 0px)) !important;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+html[data-dsx-terminal] body {
+  overflow: hidden;
+}
+
+html[data-dsx-terminal] body:not(:has(> #root)) {
+  width: calc(100vw - var(--dsx-terminal-width, 0px)) !important;
+  max-width: calc(100vw - var(--dsx-terminal-width, 0px)) !important;
+  margin-right: var(--dsx-terminal-width, 0px) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+/* Clean Liquid Glass focus rim on a fresh chat composer (zero stepped corner seams). */
+[data-dsx-glow] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 0 0 1px rgba(125, 211, 252, 0.24), 0 18px 46px rgba(8, 24, 62, 0.42) !important;
+  transition: box-shadow 220ms var(--dsx-ease, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-dsx-glow] { transition: none; }
+  .dsx-transport-warning { animation: dsx-fade-in 140ms ease !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dsx-transport-warning {
+    background: #1c1018 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* The site's own thinking, search and attach buttons. The extension's controls replace them and drive
+   them, so they stay in the page (and keep working) but are not drawn. */
+[data-dsx-hidden] {
+  display: none !important;
+}
+
+/* The chats that belong to a project are shown in the project's own section at the top of the sidebar
+   (sidebar-projects.js marks them), so they leave the site's list. */
+[data-dsx-in-project] {
+  display: none !important;
+}
+

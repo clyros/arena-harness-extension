@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Slash argument smoke</title>
+<textarea></textarea><div contenteditable="true"></div><output>NOT RUN</output>
+<script src="../../extension/lib/slash-match.js"></script><script src="../../extension/slash-commands.js"></script>
+<script>
+// Observe the normally closed menu only in this isolated fixture, without changing extension code.
+const attach=Element.prototype.attachShadow;let menu;
+Element.prototype.attachShadow=function(options){const s=attach.call(this,options);if(this.localName==='dsx-commands')menu=s;return s;};
+let active;const command={name:'undo',bare:true,args:[{value:'1'},{value:'3'}]};
+DsxSlashCommands.createSlashCommands({commands:[command],run(){throw Error('Unexpected execution');},composer:{find:()=>active,text:()=>active.innerText}}).start();
+for(const element of document.querySelectorAll('textarea,[contenteditable]')){
+  active=element;if(element.tagName==='TEXTAREA')element.value='/undo ';else element.innerHTML='<p>/undo&nbsp;</p>';
+  element.focus();element.dispatchEvent(new Event('input',{bubbles:true}));
+  const labels=Array.from(menu.querySelectorAll('.option .name'),e=>e.textContent);
+  if(labels.join(',')!=='1,3')throw Error('Missing arguments: '+labels);
+}
+document.querySelector('output').textContent='PASS: textarea and rich editor both offer 1 and 3';
+</script>

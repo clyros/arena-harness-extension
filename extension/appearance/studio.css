@@ -1,0 +1,83 @@
+/* Storm Folio / native surfaces. This is color and quiet manuscript ruling,
+   NOT a replacement app layout: no structural dimensions, padding,
+   positioning, typography metrics, native controls or overlays are altered. */
+@media (forced-colors: none) {
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="header-chrome"] {
+    background-color: var(--os-rail) !important;
+    background-image: none !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="headline"] {
+    color: var(--os-ivory) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="headline"] > span.bg-highlight {
+    background-color: var(--os-control) !important;
+    color: var(--os-ivory) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="composer"] {
+    background-color: var(--os-surface) !important;
+    background-image: none !important;
+    border-color: var(--os-line) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="composer"]:focus-within {
+    border-color: var(--os-focus) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="editor"] {
+    color: var(--os-ivory) !important;
+    caret-color: var(--os-ivory);
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="composer-footer"] {
+    /* Engraved ruling in existing negative margin; no added space or hit box. */
+    box-shadow: 0 -1px 0 var(--os-ruling);
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="quick-chip"]:not(:disabled):not([aria-disabled="true"]):not([data-state="open"]),
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="mode"]:not(:disabled):not([aria-disabled="true"])[aria-expanded="false"][data-state="closed"] {
+    background-color: var(--os-chip) !important;
+    background-image: none !important;
+    border-color: var(--os-line) !important;
+    color: var(--os-ivory) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="send"]:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--os-control) !important;
+    border-color: var(--os-line) !important;
+    color: var(--os-ivory) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="rail"] {
+    background-color: var(--os-rail) !important;
+    background-image: none !important;
+    border-color: var(--os-line) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] :is([data-obstudio-role="rail-header"],[data-obstudio-role="rail-content"],[data-obstudio-role="rail-endpaper"],[data-obstudio-role="rail-footer"]) {
+    background-color: var(--os-rail) !important;
+    border-color: var(--os-line) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="rail-action"]:not(:disabled):not([aria-disabled="true"]):not([aria-expanded="true"]):not([data-state="open"]) {
+    color: var(--os-secondary) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="rail-action"]:is([data-active="true"],[aria-current="page"],[aria-pressed="true"]):not(:disabled):not([aria-disabled="true"]):not([aria-expanded="true"]):not([data-state="open"]) {
+    background-color: var(--os-selected) !important;
+    color: var(--os-ivory) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="leaderboard-card"] {
+    /* Substrate only: never override charts, labels, tabs or semantic colors. */
+    background-color: var(--os-surface) !important;
+    border-color: var(--os-line) !important;
+  }
+  html[data-obstudio-appearance="obsidian"] :is([data-obstudio-role="mode"][aria-expanded="false"][data-state="closed"],[data-obstudio-role="quick-chip"],[data-obstudio-role="send"],[data-obstudio-role="rail-action"]):not(:disabled):not([aria-disabled="true"]):focus-visible {
+    /* Retain native focus geometry and contrast; change only ring hue. */
+    --tw-ring-color: var(--os-focus);
+    outline-color: var(--os-focus);
+  }
+  @media (hover:hover) {
+    html[data-obstudio-appearance="obsidian"] :is([data-obstudio-role="mode"][aria-expanded="false"][data-state="closed"],[data-obstudio-role="quick-chip"],[data-obstudio-role="send"],[data-obstudio-role="rail-action"]):not(:disabled):not([aria-disabled="true"]):not([data-state="open"]):not([aria-expanded="true"]):hover {
+      background-color: var(--os-hover) !important;
+      color: var(--os-ivory) !important;
+    }
+  }
+}
+@media (forced-colors: none) and (min-width: 768px) and (min-height: 760px) {
+  html[data-obstudio-appearance="obsidian"] [data-obstudio-role="rail-endpaper"] {
+    /* Visible only after exact 4-action rail, empty history and measured spare height prove a safe blank area. */
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20150%20156%22%20fill%3D%22none%22%20stroke%3D%22%232f3d30%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20pointer-events%3D%22none%22%3E%20%3Cg%20stroke-width%3D%221.05%22%3E%3Cpath%20d%3D%22M124%20136C116%20109%20112%2086%2094%2062%2077%2039%2051%2019%2015%2013c10%2017%2022%2033%2047%2048C45%2053%2029%2045%2012%2042c10%2019%2023%2032%2045%2044C40%2080%2026%2075%2011%2072c11%2020%2027%2031%2046%2040-12-3-24-6-37-11%2016%2025%2043%2031%2069%2031%2014%200%2024%202%2035%204z%22%2F%3E%3Cpath%20d%3D%22M124%20136C105%20103%2081%2077%2062%2061%2044%2045%2028%2026%2015%2013M116%20131C98%20106%2078%2096%2057%2086%2039%2077%2022%2059%2012%2042M106%20130C89%20117%2074%20114%2057%20112%2036%20104%2020%2089%2011%2072M94%20131C72%20125%2043%20120%2020%20101%22%2F%3E%3C%2Fg%3E%20%3Cg%20stroke-width%3D%22.74%22%3E%3Cpath%20d%3D%22M117%20123C101%2096%2085%2072%2059%2050%2043%2037%2032%2027%2026%2020M109%20108C95%2083%2076%2061%2052%2043M98%20101C79%2080%2067%2072%2042%2060M100%20119C79%20102%2063%2094%2040%2088M89%20123C73%20117%2055%20111%2039%20101M110%20126C102%20120%2094%20110%2091%20101M107%20116C103%20103%2099%2096%2092%2090M104%20105C99%2091%2092%2085%2085%2079M96%2090C91%2077%2083%2068%2075%2062M80%2062C73%2049%2064%2043%2053%2036M88%2076C80%2063%2071%2055%2062%2048M98%2099C86%2088%2076%2081%2065%2076M84%20108C73%20102%2065%20100%2053%2098M79%20119C67%20115%2057%20113%2047%20109M107%20125C102%20123%2094%20121%2088%20121M117%20131c-8-5-14-7-22-7%22%2F%3E%3Cpath%20d%3D%22M97%2070c-2-9-7-15-13-22M103%2079c-1-9-5-16-11-23M110%2094c-1-10-5-18-10-25M115%20107c-1-9-3-16-7-24M118%20118c0-9-1-14-3-21%22%2F%3E%3C%2Fg%3E%20%3Cg%20stroke-width%3D%22.55%22%3E%3Cpath%20d%3D%22M26%2022l13%204m-7%203%2015%205m-7%203%2015%206m-8%202%2014%207m-8%200%2015%2010M26%2055l11%204m-4%204%2014%205m-6%204%2014%205m-7%203%2014%206M25%2085l10%203m-3%205%2012%204m-5%203%2013%205m-6%203%2012%204M32%20111l12%203m-3%203%2013%204m-3%203%2013%203M90%2058l-5%207m9%201-5%207m9%200-5%208m10%200-5%208m9%202-5%208m9%204-4%208m7%204-3%206%22%2F%3E%3C%2Fg%3E%20%3Cg%20stroke-width%3D%22.82%22%3E%3Cpath%20d%3D%22M86%2011c23-2%2044%2011%2052%2031M106%208c18%202%2030%2013%2037%2029M114%2028c12%204%2020%2013%2024%2025M131%2058l-6%2013M141%2061l-6%2013M129%2078l-5%2010M139%2081l-6%2012M134%20100l-5%2011M120%2046l-6%2012M128%2042l-7%2014M12%20140c26%209%2050%2010%2072%201M28%20146c15%203%2030%203%2044%200%22%2F%3E%3C%2Fg%3E%20%3C%2Fsvg%3E");
+    background-repeat: no-repeat; background-position: center bottom 18px; background-size: 145px 150px;
+  }
+}

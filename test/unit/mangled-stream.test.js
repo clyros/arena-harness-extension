@@ -1,0 +1,1 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fixture=require('./mangled-race-fixture.cjs');test('streaming reply never gets malformed recovery',()=>{const f=fixture();f.box.answerMangledReply({});f.box.streamsOpen=1;f.tick();assert.equal(f.sent.length,0);});

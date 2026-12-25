@@ -1,0 +1,1 @@
+const test=require('node:test'),assert=require('node:assert/strict'),p=require('../../extension/lib/protocol');test('DSX access refusal from screenshot',()=>assert.equal(p.isHandBack('I don'+String.fromCharCode(8217)+'t have DSX access here, so I can'+String.fromCharCode(8217)+'t run dir on your computer'),true));
