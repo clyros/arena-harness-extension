@@ -5,74 +5,92 @@
 <h1 align="center">Arena Harness</h1>
 
 <p align="center">
-  <sub>ARENA.AI&nbsp;&nbsp;·&nbsp;&nbsp;AGENT MODE&nbsp;&nbsp;·&nbsp;&nbsp;DIRECT CHATS</sub><br><br>
-  <strong>Your tools, inside Arena.</strong><br>
-  <sub>Files · Shell · MCP — on your machine, not in a sandbox.</sub>
+  <strong>Local files, shell commands and MCP tools</strong><br>
+  For <a href="https://arena.ai">Arena.ai</a> &nbsp;·&nbsp; Agent Mode &nbsp;·&nbsp; Direct chats
 </p>
 
----
+<p align="center">
+  <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#permissions-and-approvals">Permissions</a> &nbsp;·&nbsp; <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp; <a href="https://github.com/clyros/arena-harness-extension/releases">Releases</a>
+</p>
 
-`v1.3.1` &nbsp;·&nbsp; Firefox + Chromium &nbsp;·&nbsp; MIT &nbsp;·&nbsp; Node.js 18+ for the native host
+## What it does
 
-Arena Harness is a browser extension for [Arena.ai](https://arena.ai). It gives the chat you already use access to your local files, shell and MCP servers through a small native host — no API key, no separate app. Approvals, diffs, tasks and status live in Arena's own page.
+Arena Harness is a browser extension for working on a local project from an Arena chat. Search and edit files, run commands and track background jobs without an Arena API key.
 
-Unofficial and unaffiliated with Arena. It relies on Arena's private web API and page structure, so a site update can break it. Check Arena's terms of use before relying on it.
+1. **Choose a workspace** above the chat box. Start with **Read Only** and try asking “Read this project's README and summarize the setup steps.”
+2. **Review tool calls** on cards in the chat. Your [permission preset](#permissions-and-approvals) determines which calls run automatically, ask for approval or get blocked.
+3. **Continue in Arena.** The browser sends allowed calls to the **native host**, a Node.js program that runs local tools. The extension returns the results to the model through Arena's composer.
 
----
+**MCP is optional.** The host makes tools from your [Model Context Protocol servers](docs/features/mcp-servers.md) available in chat. It reads `~/.dsx/mcp.json`, `~/.claude.json` and `~/.codex/config.toml` by default. Type `/status` to see server names, tool counts and errors.
 
-## 01 — Install
+> **Choose a folder you trust.** Local commands run with your user permissions. Tool results, including file contents and command output, go to Arena and may contain secrets.
+
+Arena Harness is unofficial and unaffiliated with Arena. It depends on Arena's private web API and page structure, so site changes can break it. Check Arena's terms of use before relying on it.
+
+## Install
+
+### Prerequisites
+
+- **Node.js 18+** for the native host and **Git** for the clone command below. The extension has no npm dependencies to install.
+- **A Chromium-based desktop browser or Firefox 140+** with access to [Arena.ai](https://arena.ai).
+- **Windows, macOS or Linux** for host registration.
+
+The [documented browser test](docs/providers/arena.md) used **Chrome on Windows**. The [CI workflow](.github/workflows/ci.yml) runs automated checks on Windows and Ubuntu with Node.js 20 and 22.
+
+### 1. Register the native host
+
+Use a regular terminal on Windows. A terminal inside a packaged desktop app can write to a private registry that your browser cannot see.
 
 ```bash
 git clone https://github.com/clyros/arena-harness-extension.git
 cd arena-harness-extension
-
-node host/install.js   # register the native host for this extension ID
-npm run verify         # structural checks
-npm run smoke-host     # one real native-messaging frame
-npm test               # unit suite
+node host/install.js
 ```
 
-Then load the `extension/` folder in your browser:
+Keep this folder in place. The launcher stores absolute paths to Node.js and `host/host.js`. The installer registers the host for every browser it lists on your platform by default. To narrow the list, use `node host/install.js --browsers brave,chrome` instead.
 
-- **Chromium:** `chrome://extensions` → Developer mode → **Load unpacked**
-- **Firefox:** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `extension/manifest.json`
+### 2. Load the extension
 
-Restart the browser and open https://arena.ai/agent.
-The pill at the top right should read **Shell · Connected**.
+- **Chromium** — Open `chrome://extensions`, `brave://extensions` or `edge://extensions`. Enable **Developer mode**, click **Load unpacked** and select `extension/`. Restart the browser.
+- **Firefox** — Run `node installer/build-firefox.js` to build a package with Firefox's background scripts. Extract the unsigned Firefox ZIP in `dist/<version>/`. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select the extracted `manifest.json`.
 
-A ready-built unsigned package is attached to each [GitHub Release](https://github.com/clyros/arena-harness-extension/releases).
+### 3. Check the connection
 
-`host/install.js` writes a launcher pointing at this tree's `host/host.js`. Re-run it if you move the folder or change your Node installation. It registers all Chromium browsers and Firefox by default; pass `--browsers brave,chrome` to narrow that. `--uninstall` removes it.
+Open [Arena Agent Mode](https://arena.ai/agent) and look for **Shell · Connected** at the top right. Use **Add workspace...** above the composer to select a project folder for this chat.
 
----
+## Permissions and approvals
 
-## 02 — What it does
+Open the permission menu above the composer. For **Workspace Write** or **Full access**, first connect the host, open an existing chat or send your first message, then choose a folder for that chat.
 
-- **Files** — `read`, `write`, `edit`, `glob`, `grep`
-- **Shell** — commands, background jobs, `poll`, `kill`
-- **MCP** — local MCP servers and their tools
-- **Plan & tasks** — plan mode, a task list above the composer, attachments and instruction files
-- **Approvals** — cards with diffs; presets: Plan · Read Only · Workspace Write · Full access
-- **Interface** — side terminal, slash commands, context meter, chat export, projects
+| Preset | What the model can do |
+|---|---|
+| **Read Only** (default) | Read and search workspace files automatically. Sensitive files, paths outside the workspace, writes, edits, shell commands and MCP calls require approval. |
+| **Plan Mode** | Read and search as in Read Only. Shell commands ask first. Writes, edits and MCP calls are blocked while you review the plan. |
+| **Workspace Write** | Also write and edit ordinary files inside the workspace automatically. Sensitive files, outside paths, shell commands and MCP calls still ask first. |
+| **Full access** | Run tools without routine approval, including shell commands that can reach beyond the workspace. |
 
-Arena's two wire formats are handled — the RSC “flight” stream on Direct chats and the Agent Mode `/api/chat/<id>/events` SSE batches. Tags are stripped before the page renders them; results return through Arena's own composer.
+Check the command, file diff or MCP arguments on the card. Choose **Run** or **Allow** to approve that request once in the current workspace, or **Reject** to decline it.
 
----
+When offered, **Always allow in this chat** can skip later prompts for other tools too. Reloading the page, switching chats or changing workspaces clears that permission.
 
-## 03 — Safety
+By default, one message allows 20 tool calls, including reads. **Stop when tasks complete** blocks further calls once the model marks its task list complete. See [permission modes](docs/permissions.md) and read the [security notes](docs/security.md) before enabling Full access.
 
-- **Forged tool calls are refused.** The page hook and content script agree on a random secret over a `MessageChannel` at `document_start`; messages from page scripts without it are dropped.
-- **Exact-payload approvals.** A card approves one command, in one workspace, once.
-- **Budgets.** `maxToolSteps` defaults to 20 per user message — reads included — and `stopAfterTasks` ends a job when its task list is complete.
-- **Recoverable delivery.** A result stays unconfirmed until Arena consumes its marker; saved results can be resent or rerun deliberately.
+## Troubleshooting
 
-Read [docs/security.md](docs/security.md) before allowing commands without asking.
+| Status | What to do |
+|---|---|
+| **Not connected** | Run `node host/install.js` from this project, check that your browser was included and restart the browser. `npm run smoke-host` tests the host directly, independently of browser registration. |
+| **Reload page** | Reload the Arena tab so the page hook and extension reconnect. |
+| **Host outdated** | Register the host from the same version as the extension and restart the browser. |
 
----
+## Update or uninstall
 
-## 04 — Identity
+- **Update** — Pull the latest changes with `git pull --ff-only` or replace the source files. Rerun `node host/install.js` if the folder or Node.js path changed. Reload the unpacked Chromium extension or rebuild and reload the Firefox add-on, then refresh Arena.
+- **Uninstall** — Remove the extension in your browser and run `node host/install.js --uninstall` from the project root to remove the host registration. Do this before deleting the project folder.
 
-| | |
+## Extension and host IDs
+
+| Component | Value |
 |---|---|
 | Name | Arena Harness |
 | Version | `1.3.1` |
@@ -82,9 +100,7 @@ Read [docs/security.md](docs/security.md) before allowing commands without askin
 
 This build has its own key, native-host name and Firefox ID, so it can sit beside the upstream extension without either taking over the other's registration. The host must be registered from this tree even if another harness is already installed.
 
----
-
-## 05 — Develop
+## Development
 
 | Command | Purpose |
 |---|---|
@@ -93,17 +109,25 @@ This build has its own key, native-host name and Firefox ID, so it can sit besid
 | `npm test` | Arena-focused unit suite |
 | `npm run release -- --setup` | full gate, Firefox/Chromium packages, Windows setup, `SHA256SUMS` |
 
-Budgets and toggles are in the composer's permission menu (**Tool-call limit**, **Stop when tasks complete**); `/status` reports both. In the service-worker console, `chrome.storage.local.set({ agentTools: false })` turns the hidden prompt off on `/agent`, and `chrome.storage.local.set({ maxMessageChars: 60000 })` raises the 20,000-character result cap for large reads.
+Adjust **Tool-call limit** and **Stop when tasks complete** in the permission menu. Check both with `/status`.
 
-Further reading: [architecture](docs/architecture.md) · [installation](docs/installation.md) · [usage](docs/usage.md) · [permissions](docs/permissions.md) · [Arena provider](docs/providers/arena.md) · [changes](docs/CHANGES.md)
+In the Chromium service worker console, `chrome.storage.local.set({ agentTools: false })` turns off the hidden prompt on `/agent`. For large reads, `chrome.storage.local.set({ maxMessageChars: 60000 })` raises the default 20,000-character result limit.
 
----
+### How the extension handles tool calls
 
-## 06 — Limits
+The extension reads the RSC “flight” stream in Direct chats and the `/api/chat/<id>/events` SSE batches in Agent Mode. It strips tool tags before rendering. A result stays unconfirmed until Arena consumes its marker, so you can resend a saved result without running the tool again.
 
-- Arena's Agent Mode gives the model its own sandbox tools. The prompt asks for `<dsx:…>` tags for your machine, but the model can still choose the sandbox — that is the site's tool list winning, not a transport failure.
+The page hook and content script exchange a random secret over a `MessageChannel` at `document_start`. The extension drops messages that lack the secret.
+
+## Limits
+
+- Arena's Agent Mode gives the model its own sandbox tools. The prompt asks for `<dsx:…>` tags for your machine, but the model can still choose the sandbox even when the native host is connected.
 - Attachments through Arena's own file input and history rewriting for plain RSC replies remain limited.
 - The bridge secret protects against page scripts. A different extension injecting a MAIN-world `document_start` listener before this one is outside this threat model.
+
+## Further reading
+
+[Installation](docs/installation.md) · [Usage](docs/usage.md) · [Task list](docs/features/task-list.md) · [Side terminal](docs/features/side-terminal.md) · [Slash commands](docs/features/slash-commands.md) · [Projects](docs/features/projects.md) · [Architecture](docs/architecture.md) · [Arena provider](docs/providers/arena.md) · [Changes](docs/CHANGES.md)
 
 ---
 
