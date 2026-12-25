@@ -1,7 +1,7 @@
 {
     "manifest_version":  3,
     "name":  "Arena Harness",
-    "version":  "1.3.1",
+    "version":  "1.3.2",
     "description":  "Gives Arena.ai (Agent Mode and Direct chats) tools to read and edit files and run commands on your computer.",
     "key":  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAls4PDL38sEZwQWxBLyXfSWvXkaIPYWUXN6durOAwR+SFHR+ZjMk9Nnwit4w0ppiGTalhI7otAelIZue1Dw6BaRqUxzUOUxlz+f5HifN3tj4aXlzljX6Ysy2B17A76pYKh8LFJPUcaFEvhXDO7c9GGUfy+m5qINtr7khbll5brZ9AQBXASIIyRkslOy+dk2YMG9Bpu0DTlToIaiWuOEQ9/MT8Sok1xk1he5I9ZUwxk+nkpNwDKTYFeBwoLBhlN3QotXyJd75YJoYwaP+xvK2pKzqFvqxWZrSMrUAClKK1P2TW0jhV0Tp3FUAMRUkJ2SIg3c7p2H/qkP76RxDH+JGroQIDAQAB",
     "icons":  {

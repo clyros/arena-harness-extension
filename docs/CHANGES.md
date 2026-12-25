@@ -27,6 +27,15 @@ Removed: `providers/{deepseek,qwen,claude,mimo,aimode,gemini}/`, the tests that 
 | Content-script blocks | fourteen | four |
 | Update check | on by default, upstream GitHub releases | off by default |
 
+## 1.3.2 — tool recovery and undo
+
+- A partial reply can finish an edit or append another tool call without repeating a read already recovered from the same row.
+- When the native host reconnects, the extension retries approved commands that never left the page and still belong to the active context. Commands awaiting an acknowledgment stay paused.
+- New checkpoints record a high-resolution time to order changes made in the same millisecond. Undo and cleanup use the same ordering. Existing checkpoints remain readable.
+- The README explains setup, permissions, MCP, troubleshooting and updates. Regression tests cover reply recovery, reconnects, attachment routing, chat budgets and checkpoint ordering.
+
+Update both the extension and the native host to get all fixes. See the [update instructions](../README.md#update-or-uninstall).
+
 ## 1.3.0 — durable delivery
 
 1. **Results stay recoverable until confirmed.** With durable delivery, a cleared composer, an HTTP success or a new stream does not prove the result reached the conversation. Arena retains the batch as unconfirmed until the page consumes its marker.

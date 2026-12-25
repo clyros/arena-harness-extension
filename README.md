@@ -93,7 +93,7 @@ By default, one message allows 20 tool calls, including reads. **Stop when tasks
 | Component | Value |
 |---|---|
 | Name | Arena Harness |
-| Version | `1.3.1` |
+| Version | `1.3.2` |
 | Firefox ID | `arena-harness@local` |
 | Chromium ID | `liojabmcfljghbjbocnkjjflokkmhbnn` |
 | Native host | `com.arena.harness.host` |
