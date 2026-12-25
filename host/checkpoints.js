@@ -66,7 +66,14 @@ function sizeOfRecord(dir) {
   }
 }
 
-// Evict from the oldest end. A timestamp tie should favor the snapshot just saved.
+// The wall clock only resolves milliseconds. Break ties with the monotonic
+// clock captured at save time, never the file system's directory order.
+// Older v1 records have no tick and sort before new records on a tie.
+function oldestFirst(a, b) {
+  return a.at.localeCompare(b.at) || (a.tick || '').localeCompare(b.tick || '');
+}
+
+// Evict from the oldest end. An exact tie should favor the snapshot just saved.
 function prune(dir, latest) {
   let names;
   try {
@@ -77,7 +84,7 @@ function prune(dir, latest) {
   const records = names
     .map((name) => ({ name, meta: readMeta(path.join(dir, name)) }))
     .filter((entry) => entry.meta)
-    .sort((a, b) => a.meta.at.localeCompare(b.meta.at) || Number(a.name === latest) - Number(b.name === latest));
+    .sort((a, b) => oldestFirst(a.meta, b.meta) || Number(a.name === latest) - Number(b.name === latest));
   let bytes = records.reduce((total, entry) => total + sizeOfRecord(path.join(dir, entry.name)), 0);
   let count = records.length;
   for (const entry of records) {
@@ -158,6 +165,8 @@ function snapshot({ file, previous, next, workspace, reason } = {}) {  try {
       id,
       path: target,
       at: new Date().toISOString(),
+      // Fixed-width decimal preserves nanosecond precision through JSON and string sorting.
+      tick: process.hrtime.bigint().toString().padStart(20, '0'),
       size: created ? 0 : before.length,
       created,
       after: digest(after),
@@ -183,7 +192,7 @@ function list(workspace) {
       .readdirSync(dir)
       .map((name) => readMeta(path.join(dir, name)))
       .filter((meta) => meta && !meta.restoredAt)
-      .sort((a, b) => b.at.localeCompare(a.at));
+      .sort((a, b) => oldestFirst(b, a));
   } catch {
     return [];
   }

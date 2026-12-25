@@ -104,6 +104,33 @@ test('edits undo in the order they were made', () => {
   assert.equal(read(file), 'one\n');
 });
 
+test('edits in the same millisecond undo newest first regardless of directory order', t => {
+  const cwd = workspace();
+  const file = path.join(cwd, 'rapid.txt');
+  const dir = path.join(checkpoints.root(), checkpoints.workspaceKey(cwd).key);
+  write(file, 'one');
+  t.mock.method(Date.prototype, 'toISOString', () => '2026-12-25T12:00:00.000Z');
+  const ids = [];
+  for (const body of ['two', 'three', 'four']) {
+    const result = runTool({ tool: 'write', path: file, workspace: cwd, body });
+    assert.ok(result.checkpoint);
+    ids.push(result.checkpoint);
+  }
+  // Simulate an older host's first record alongside two newly timed records.
+  const first = path.join(dir, ids[0], 'meta.json');
+  const legacy = JSON.parse(read(first));
+  delete legacy.tick;
+  write(first, JSON.stringify(legacy));
+  const readDir = fs.readdirSync;
+  t.mock.method(fs, 'readdirSync', (folder, ...args) =>
+    folder === dir ? ids.slice() : readDir(folder, ...args));
+  assert.deepEqual(checkpoints.list(cwd).map(record => record.id), ids.slice().reverse());
+  assert.equal(checkpoints.restore(cwd, 1).restored.length, 1);
+  assert.equal(read(file), 'three');
+  assert.equal(checkpoints.restore(cwd, 2).restored.length, 2);
+  assert.equal(read(file), 'one');
+});
+
 test('undoing a write that created the file removes it again', () => {
   const cwd = workspace();
   const file = path.join(cwd, 'new.txt');
@@ -145,15 +172,18 @@ test('one workspace cannot undo another', () => {
   assert.equal(read(file), 'changed\n');
 });
 
-test('the oldest checkpoints are dropped, so a workspace cannot grow without bound', () => {
+test('the oldest checkpoints are dropped even when timestamps tie', t => {
   const cwd = workspace();
   const file = path.join(cwd, 'many.txt');
+  t.mock.method(Date.prototype, 'toISOString', () => '2026-12-25T12:00:00.000Z');
+  const ids = [];
   write(file, '0');
   for (let index = 1; index <= checkpoints.MAX_RECORDS + 5; index += 1) {
     write(file, String(index));
-    checkpoints.snapshot({ file, previous: String(index - 1), next: String(index), workspace: cwd, reason: 'write' });
+    const record = checkpoints.snapshot({ file, previous: String(index - 1), next: String(index), workspace: cwd, reason: 'write' });
+    ids.push(record.id);
   }
-  assert.equal(checkpoints.list(cwd).length, checkpoints.MAX_RECORDS);
+  assert.deepEqual(checkpoints.list(cwd).map(record => record.id), ids.slice(-checkpoints.MAX_RECORDS).reverse());
 });
 
 test('one change can be put back by its id, which is what a card asks for', () => {
