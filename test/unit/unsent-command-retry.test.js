@@ -14,24 +14,47 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const CONTENT = fs.readFileSync(path.join(__dirname, '..', '..', 'extension', 'content.js'), 'utf8');
-const HOST_PORT = fs.readFileSync(path.join(__dirname, '..', '..', 'desktop-prototype', 'host-port.cjs'), 'utf8');
+const vm = require('node:vm');
+const { worker } = require('./execution-routing-fixture.cjs');
 
 test('a call that never left the page is marked as such', () => {
   assert.match(CONTENT, /hostProblem: 'reload', pendingRun: false, notSent: true/, 'the never-posted branch says so');
 });
 
-test('and is re-armed when the host answers again', () => {
-  // Inside runApprovedCommands, which host-status already calls the moment the host is back.
-  const at = CONTENT.indexOf('function runApprovedCommands()');
-  assert.ok(at > 0);
-  const body = CONTENT.slice(at, at + 900);
-  assert.match(body, /tool\.notSent === true/, 'the re-arm is scoped to never-posted calls');
-  assert.match(body, /pendingRun: true, notSent: false/, 'and it hands the call back to the normal path');
-  // The other reload case — posted, never acknowledged — is left alone on purpose.
-  assert.doesNotMatch(body, /pausedReason/, 'a possibly-run call is not retried here');
+test('reconnect immediately retries only never-posted commands and ordinary pending runs', () => {
+  const calls = [];
+  const ctx = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../../extension/cards.js'), 'utf8'), ctx);
+  const store = ctx.DsxCards.createCardStore();
+  const failure = { status: 'no-host', hostProblem: 'reload', pendingRun: false };
+  store.set('unsent', { ...failure, notSent: true, autoRun: true });
+  store.set('other-chat', { ...failure, notSent: true });
+  store.set('uncertain', { ...failure, pausedReason: 'No acknowledgment' });
+  store.set('waiting', { status: 'no-host', pendingRun: true });
+  const runCommand = (id, options) => {
+    calls.push([id, options.autoRun]);
+    store.set(id, { pendingRun: false, status: 'ok' });
+  };
+  const retry = CONTENT.slice(CONTENT.indexOf('function runApprovedCommands()'), CONTENT.indexOf('function finishCommand(message)'));
+  const context = { store, runCommand, ownsResult: tool => tool.id !== 'other-chat' };
+  vm.runInNewContext(retry, context);
+  context.runApprovedCommands();
+  assert.deepEqual(calls, [['unsent', true], ['waiting', false]]);
+  assert.equal(store.get('unsent').notSent, false);
+  assert.equal(store.get('uncertain').pendingRun, false);
+  context.runApprovedCommands();
+  assert.equal(calls.length, 2);
 });
 
-test('the disconnect log says what happened', () => {
-  // It read `[object Object]` in every recorded row, which is why seven disconnects could not be told apart.
-  assert.match(HOST_PORT, /JSON\.stringify\(error\|\|"closed"\)/);
+test('the browser worker records the native disconnect reason and reports it to the tab', async () => {
+  const w = worker();
+  const tab = w.tab(1);
+  tab.onMessage.fire({ type: 'connect-host' });
+  w.runtime.lastError = { message: 'Native host exited' };
+  w.native.onDisconnect.fire();
+  assert.equal(tab.messages.at(-1).error, 'Native host exited');
+  await new Promise(resolve => setImmediate(resolve));
+  const { diagnostics } = await w.local.get('diagnostics');
+  assert.equal(diagnostics.at(-1).event, 'host-disconnected');
+  assert.equal(diagnostics.at(-1).detail, 'Native host exited');
 });

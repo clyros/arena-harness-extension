@@ -44,15 +44,14 @@ function harness(overrides = {}) {
     DEFAULT_SETTINGS: { maxAutoTurns: 25, maxToolSteps: 20 },
     TASKS_DONE_NOTE: 'the task list is already complete',
     STEP_LIMIT_NOTE: (limit) => `stopped after ${limit} tool calls`,
-    helper: false,
-    allowedChats: new Set(),
+    chatSessionId: () => 'current',
+    permission: { allowed: () => false },
     hostInfo: { platform: 'win32' },
     READ_ONLY_TOOLS: new Set(['read', 'glob', 'grep']),
     WORKSPACE_WRITE_TOOLS: new Set(['write', 'edit']),
     PLAN_BLOCKED_TOOLS: new Set(['write', 'edit', 'mcp']),
     PLAN_REFUSED_NOTE: 'plan refuses this',
     PLAN_SHELL_NOTE: 'plan asks about this command',
-    HELPER_NOTE: 'a helper cannot do this',
     SENSITIVE_PATH: /(^|\/)(\.env(\.[^/]*)?|\.netrc|\.npmrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)|credentials(\.[^/]*)?|[^/]*\.(pem|key|pfx|p12))$|(^|\/)(\.ssh|\.aws|\.gnupg)(\/|$)/i,
     store,
     runCommand: (id, options) => runs.push({ id, autoRun: options ? options.autoRun === true : false }),
@@ -66,7 +65,7 @@ function harness(overrides = {}) {
 
 // One call of the reply, as the content script stores it before deciding what to do with it.
 function call(store, id, kind = 'shell', extra = {}) {
-  store.set(id, { id, kind, command: 'npm test', path: 'C:/work/a.txt', attributes: {}, status: 'awaiting', pausedReason: null, ...extra });
+  store.set(id, { id, kind, sessionId: 'current', command: 'npm test', path: 'C:/work/a.txt', attributes: {}, status: 'awaiting', pausedReason: null, ...extra });
 }
 
 test('glob accepts a tag body or pattern attribute and rejects an empty search', () => {
@@ -101,7 +100,8 @@ test('Full access does not ask again at the automatic-change limit', () => {
 });
 
 test('the limit is the stored number, not a fixed 25', () => {
-  const { api, tools, runs, store, ctx } = harness({ mode: "ask", maxAutoTurns: 50 }); ctx.allowedChats.add(undefined);
+  const { api, tools, runs, store, ctx } = harness({ mode: 'ask', maxAutoTurns: 50 });
+  ctx.permission.allowed = () => true;
   for (let index = 1; index <= 26; index += 1) {
     call(store, `c${index}`);
     api.decide(`c${index}`);
@@ -119,7 +119,8 @@ test('the limit is the stored number, not a fixed 25', () => {
 });
 
 test('a limit of 0 never asks, however long the run is', () => {
-  const { api, tools, runs, store } = harness({ maxAutoTurns: 0 });
+  const { api, tools, runs, store, ctx } = harness({ mode: 'ask', maxAutoTurns: 0 });
+  ctx.permission.allowed = () => true;
   for (let index = 1; index <= 120; index += 1) {
     call(store, `c${index}`);
     api.decide(`c${index}`);
@@ -129,7 +130,8 @@ test('a limit of 0 never asks, however long the run is', () => {
 });
 
 test('reads never count towards the limit', () => {
-  const { api, tools, runs, store } = harness();
+  const { api, tools, runs, store, ctx } = harness({ mode: 'ask', maxAutoTurns: 1 });
+  ctx.permission.allowed = () => true;
   for (let index = 1; index <= 40; index += 1) {
     call(store, `r${index}`, 'read');
     api.decide(`r${index}`);
@@ -139,6 +141,19 @@ test('reads never count towards the limit', () => {
   api.decide('c1');
   assert.equal(runs.length, 41, 'and the change after them still runs by itself');
   assert.equal(tools.get('c1').pausedReason, null);
+  call(store, 'c2');
+  api.decide('c2');
+  assert.equal(runs.length, 41);
+  assert.match(tools.get('c2').pausedReason, /Paused after 1 automatic/);
+});
+
+test('Full access never authorizes a command from another or unidentified chat', () => {
+  const { api, runs, store } = harness();
+  for (const sessionId of [null, 'other']) {
+    call(store, 'command', 'shell', { sessionId });
+    api.decide('command');
+  }
+  assert.equal(runs.length, 0);
 });
 
 test('a stored limit that is not a number falls back to 25 rather than to never asking', () => {
@@ -203,5 +218,26 @@ test('a stored tool-step limit that is not a number falls back to 20', () => {
   assert.equal(api.toolStepLimit(), 12, 'a number stored as text still counts');
 });
 
-test('blank glob never reaches dispatch',()=>{for(const mode of ['bypass','ask','plan']){for(const command of ['', '   ']){const h=harness({mode});h.tools.set('blank',{kind:'glob',command});h.api.decide('blank');assert.equal(h.runs.length,0);assert.equal(h.refused.length,1);assert.match(h.refused[0].why,/pattern is empty/);}}});
-test('blank glob never reaches dispatch',()=>{for(const mode of ['bypass','ask','plan']){for(const command of ['', '   ']){const h=harness({mode});h.tools.set('blank',{kind:'glob',command});h.api.decide('blank');assert.equal(h.runs.length,0);assert.equal(h.refused.length,1);assert.match(h.refused[0].why,/pattern is empty/);}}});
+test('blank glob never reaches dispatch', () => {
+  for (const mode of ['bypass', 'ask', 'plan']) {
+    for (const command of ['', '   ']) {
+      const h = harness({ mode });
+      h.tools.set('blank', { kind: 'glob', command });
+      h.api.decide('blank');
+      assert.equal(h.runs.length, 0);
+      assert.equal(h.refused.length, 1);
+      assert.match(h.refused[0].why, /pattern is empty/);
+    }
+  }
+});
+
+test('Workspace Write counts only automatic edits within the active workspace', () => {
+  const { api, store, runs } = harness({ mode: 'workspace', maxAutoTurns: 1 });
+  call(store, 'outside', 'edit', { path: 'D:/other/a.txt' });
+  call(store, 'other-chat', 'edit', { sessionId: 'other' });
+  call(store, 'first', 'edit');
+  call(store, 'second', 'edit');
+  for (const id of ['outside', 'other-chat', 'first', 'second']) api.decide(id);
+  assert.deepEqual(runs, [{ id: 'first', autoRun: true }]);
+  assert.match(store.get('second').pausedReason, /Paused after 1 automatic/);
+});

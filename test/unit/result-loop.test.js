@@ -127,12 +127,45 @@ test('the stall recovery cannot wake a turn while the budget is spent', () => {
   assert.match(recover, /if \(stepLimitHit\) return;/);
 });
 
-test('a chat change resets the carried-over budget', () => {
-  const pass = slice(CONTENT, '  // A full pass now and then', '    decorateCodeBlocks();');
-  assert.match(pass, /toolSteps = 0;/);
-  assert.match(pass, /tasksComplete = false;/);
-  assert.match(pass, /stepLimitHit = false;/);
-  assert.match(pass, /readResults\.clear\(\);/);
+test('the scan preserves a spent budget in the same chat and resets it on a switch', () => {
+  const end = '}, FULL_SCAN_MS);';
+  const stop = CONTENT.indexOf(end);
+  const start = CONTENT.lastIndexOf('setInterval(', stop);
+  assert.ok(start >= 0 && stop > start);
+  const gate = slice(CONTENT, '  function toolStopNote()', '\n  }') + '\n  }';
+  let chat = 'first';
+  let scan;
+  const state = {
+    setInterval(fn) { scan = fn; }, FULL_SCAN_MS: 1500,
+    document: { hidden: true }, // Skip DOM work after session handling.
+    chatSessionId: () => chat, lastChatSession: null,
+    permission: { revoke() {} }, invalidateAttachmentMetadata() {},
+    resultGeneration: 0, bumpRecoveryEpoch() {}, clearTurnSettle() {},
+    liveBoundary: null, turn: null, cardScroll: null,
+    adoptedCommandResults: new Map(), readResults: new Map([['file', 'old']]),
+    settings: { stopAfterTasks: true }, toolStepLimit: () => 3,
+    STEP_LIMIT_NOTE: () => 'spent', TASKS_DONE_NOTE: 'done',
+    toolSteps: 3, stepLimitHit: true, tasksComplete: false,
+  };
+  vm.runInNewContext(`'use strict';\n${gate}\n${CONTENT.slice(start, stop + end.length)}`, state);
+  scan(); // Establish the initial chat.
+  scan();
+  assert.equal(state.toolStopNote(), 'spent');
+  assert.equal(state.stepLimitHit, true);
+  assert.equal(state.readResults.get('file'), 'old');
+
+  state.tasksComplete = true;
+  chat = 'second';
+  scan();
+  assert.equal(state.toolStopNote(), null);
+  assert.equal(state.toolSteps, 0);
+  assert.equal(state.stepLimitHit, false);
+  assert.equal(state.tasksComplete, false);
+  assert.equal(state.readResults.size, 0);
+
+  state.toolSteps = 1;
+  scan();
+  assert.equal(state.toolSteps, 1, 'the new chat gets a fresh budget only once');
 });
 
 test('Agent Mode events chunks refresh the byte-quiet clock', () => {

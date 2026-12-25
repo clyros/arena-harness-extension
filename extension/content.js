@@ -2851,14 +2851,15 @@ if(ui.messages.snapshotApproval&&!ui.messages.snapshotApproval.consume(id,toolSn
   }
 
   function runApprovedCommands() {
-    for (const tool of store.list()) {
+    for (let tool of store.list()) {
       // A command the page never managed to post is not a command the person has to reload for. The port comes back
       // on its own (the watchdog reconnects it), and this is the moment the host is answering again, so it is the
       // moment to try again — once, and only for a call that provably never left: measured 2026-12-03, a stalled
       // port stranded a card at "Reload this page to run this command" while the host was alive and running the
       // model's next command, so the model retried the same edit instead of getting its result.
       if (tool.status === 'no-host' && tool.hostProblem === 'reload' && tool.notSent === true) {
-        store.set(tool.id, { hostProblem: null, pendingRun: true, notSent: false });
+        if (!ownsResult(tool)) continue;
+        tool = store.set(tool.id, { hostProblem: null, pendingRun: true, notSent: false });
       }
       if (tool.pendingRun) runCommand(tool.id, { autoRun: Boolean(tool.autoRun) });
     }
@@ -4015,9 +4016,33 @@ if(ui.messages.snapshotApproval && ['run','retry','allow-chat'].includes(action)
       }, key);
     }, INCOMPLETE_SETTLE_MS + 1500);
   }
-  // A row can be ambiguous for one paint and complete on the next. The note is a snapshot warning, not a verdict:
-  // once the literal payload can be read, take the note away so it cannot sit in a reply that did run its calls.
-function createPayloadTracker(tagsOf) {  const messages = new Map();  let activeScope = null;  function records(scope, key) {    if (scope !== activeScope) { messages.clear(); activeScope = scope; }    return messages.get(key);  }  return {    remaining(scope, key, text) {      const seen = records(scope, key);      if (!key || !seen) return text;      const used = new Map();      return tagsOf(text).filter(tag => {        const count = (used.get(tag) || 0) + 1;        used.set(tag, count);        return count > (seen.get(tag) || 0);      }).join(String.fromCharCode(10));    },    remember(scope, key, text) {      if (!key) return;      let seen = records(scope, key);      if (!seen) { seen = new Map(); messages.set(key, seen); }      for (const tag of tagsOf(text)) seen.set(tag, (seen.get(tag) || 0) + 1);    }  };}const adoptedPayloads = createPayloadTracker(text => globalThis.DsxAdoptIds.toolTags(text));function payloadMessageKey(row) {  const holder = row.closest && row.closest('[data-agent-item-id]');  const raw = holder && holder.getAttribute('data-message-id');  return raw || messageIdOf(row) || '';}
+  // A partial row can be redrawn with the original calls followed by new ones.
+  function createPayloadTracker(tagsOf) {
+    // Arena can split one message across multiple rows. Use the row's starting
+    // call offset, or the DOM node for Direct chats without message IDs.
+    const messages = new Map();
+    let anonymous = new WeakMap();
+    let activeScope;
+    return function track(scope, row, identity, text) {
+      if (scope !== activeScope) {
+        messages.clear();
+        anonymous = new WeakMap();
+        activeScope = scope;
+      }
+      const table = identity.messageId ? messages : anonymous;
+      const key = identity.messageId ? JSON.stringify([identity.messageId, identity.callOffset]) : row;
+      const previous = table.get(key) || [];
+      const tags = tagsOf(text);
+      let skipped = 0;
+      while (skipped < previous.length && previous[skipped] === tags[skipped]) skipped++;
+      return {
+        skipped,
+        remaining: skipped ? tags.slice(skipped).join('\n') : text,
+        remember() { if (tags.length) table.set(key, tags); },
+      };
+    };
+  }
+  const trackPayload = createPayloadTracker(text => globalThis.DsxAdoptIds.toolTags(text));
   function adoptRawTags(root) { if(transportInterrupted)return;
     // A tab that has not seen a live reply, a chat opened from history, and a provider that reads its own
     // traffic are all waiting, not declining: neither pass may touch their text.
@@ -4045,10 +4070,6 @@ function createPayloadTracker(tagsOf) {  const messages = new Map();  let active
       const rowEligible = eligible(row);
       let text = row.textContent || '';
       const carriesTag = /<dsx:[a-z]/i.test(text);
-      // A row adopted in reduced form must not be adopted a second time when the rest of its text arrives:
-      // the identity includes the text fingerprint, so a later pass would run the same reads twice.
-
-      if (row.dataset.dsxPayloadRecovered) { hideCallText(row); continue; }
       let mangled = false;
       if (carriesTag) {
         const literal = ui.messages.toolTextOf ? ui.messages.toolTextOf(row) : text;
@@ -4063,11 +4084,7 @@ function createPayloadTracker(tagsOf) {  const messages = new Map();  let active
         // adopted row resolves to the id it was first given.
         text = mangled ? (recoverLiteralReads(text) || '') : literal;
       }
-      const payloadKey = ""; const beforeFilter = text;
-      text = carriesTag ? adoptedPayloads.remaining(chatSessionId(), payloadKey, text) : text;
-      if (beforeFilter && !text) { hideCallText(row); continue; }
       const identity = adoptMessageIdentity(row, selector, text);
-      identity.occurrence = (identity.occurrence || 0) + globalThis.DsxAdoptIds.toolCallCount(beforeFilter) - globalThis.DsxAdoptIds.toolCallCount(text);
       // What is adopted is kept by id, not by an attribute on the node. Linear recycles a row's editor for another
       // message as its list scrolls, and a marker left on it hides the wrong reply — measured live 2026-11-26, a
       // person's own "Do node test or npm run test" invisible under a result marker from a message that had used the
@@ -4086,13 +4103,12 @@ function createPayloadTracker(tagsOf) {  const messages = new Map();  let active
       }
       if (mangled) {
         // Refuse the ambiguous payload, but keep the complete read-only calls and ANSWER the model so
-        // it rewrites the dropped call instead of stopping. The marker stops a later, fuller snapshot
-        // of the same row from running that call a second time.
+        // it rewrites the dropped call instead of stopping. A later clean snapshot can still add calls.
         if (!rowEligible) continue;
-        answerMangledReply(row, mangled);
+        if (!row.dataset.dsxPayloadRecovered) answerMangledReply(row, mangled);
         row.dataset.dsxPayloadRecovered = '1';
         if (!text) continue;
-      }
+      } else delete row.dataset.dsxPayloadRecovered;
       if (!carriesTag) {
         // The site rewrote the message under us, or the node was recycled for another one: nothing here is ours to
         // hide. Left alone, `dsx-hidden` kept a finished answer off the screen for good.
@@ -4104,12 +4120,18 @@ function createPayloadTracker(tagsOf) {  const messages = new Map();  let active
       }
       if (row.querySelector('dsx-card')) continue;
       if (!rowEligible) continue;
+      // Keep the stable ID of the entire snapshot for redraws. Only forward
+      // newly appended calls, with their original ordinals in the message.
       const key = `${text.length}:${text.slice(0, 60)}:${text.slice(-60)}`;
-      const adoptId = stableId || nextAdoptId({ ...identity, sequence: ++adoptSeq });
       if (!stableId && adoptedTexts.has(key)) continue;
+      const payload = trackPayload(chatSessionId(), row, identity, text);
+      text = payload.remaining;
+      if (!text) { hideCallText(row); continue; }
+      identity.callOffset += payload.skipped;
+      const adoptId = stableId || nextAdoptId({ ...identity, sequence: ++adoptSeq });
       if (stableId) adoptedIds.add(stableId);
       else adoptedTexts.add(key);
-      adoptedPayloads.remember(chatSessionId(), payloadKey, text);
+      payload.remember();
       row.dataset.dsxAdopted = '1';
       // The cards go where the message was, so the calls are visible in place of the text that named them.
       const block = document.createElement('div');

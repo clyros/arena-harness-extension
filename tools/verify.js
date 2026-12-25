@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { resetsChatBudget, minifiedSource } = require('./source-checks.js');
 
 const ROOT = path.join(__dirname, '..');
 const EXT = path.join(ROOT, 'extension');
@@ -125,7 +126,7 @@ check('a hidden tag block is a flat sibling, never nested', /function hideTextRa
 check('empty and signature-only answer stubs are hidden on every pass', content.includes('function hideEmptyAnswerRows(root)') && (content.match(/hideEmptyAnswerRows\(/g) || []).length === 4 && content.includes('row.dataset.dsxEmptyAnswer'));
 check('repeated reads are answered from a cache, not re-run', content.includes('const readResults = new Map();') && content.includes('readResults.get(readReplayKey(tool))') && content.includes('const replayKey = readReplayKey(tool, tool.checkpointWorkspace)') && content.includes('readResults.set(replayKey'));
 check('a spent step budget refuses once and stops waking turns', content.includes('let stepLimitHit = false;') && /function refuseCommand\(id, note\) \{[\s\S]{0,700}if \(stepLimitHit\) return;/.test(content) && /function recoverStalledReply\(\) \{[\s\S]{0,300}if \(stepLimitHit\) return;/.test(content) && content.includes('stepLimitHit = false;'));
-check('a chat change clears the carried-over budget', /A chat change in the same tab[\s\S]{0,700}toolSteps = 0;[\s\S]{0,300}stepLimitHit = false;[\s\S]{0,200}readResults\.clear\(\);/.test(content));
+check('a chat change clears the carried-over budget', resetsChatBudget(content));
 check('Agent Mode events chunks refresh the byte-quiet clock', /function rewriteEventStream[\s\S]{0,20000}const transform = new TransformStream\(\{[\s\S]{0,900}core\.streamActivity\(\{ sessionId \}\)/.test(net));
 check('an autolinked todo tag is cut by DOM node', content.includes('function deleteAutolinkedTodo(row)') && (content.match(/deleteAutolinkedTodo\(row\)/g) || []).length >= 2 && content.includes('renderedTodoRange(visibleRowText(row))'));
 check('reconnects read lastError and share one paced retry', content.includes('const connectError = chrome.runtime.lastError') && content.includes('function scheduleReconnect() {') && !content.includes('setTimeout(connect, globalThis.DsxRecovery.reconnectDelay') && content.includes('STALE_CHECK_MIN_GAP_MS'));
@@ -243,8 +244,7 @@ const mojibakeHits = [];
 })(['extension', 'host', 'tools', 'installer', 'test', 'docs']);
 check('no mojibake in source', mojibakeHits.length === 0, mojibakeHits.slice(0, 10).join(', '));
 
-// Single-line minified source files cannot be reviewed in a diff. Refuse any JS source file over 1 KB whose average
-// line length exceeds 400 characters.
+// Keep the 400-byte line budget for JS over 1 KiB, excluding inline image payloads.
 const minifiedHits = [];
 (function scanMinified(dirs) {
   for (const dir of dirs) {
@@ -255,12 +255,9 @@ const minifiedHits = [];
         const full = path.join(current, entry.name);
         if (entry.isDirectory()) walkDir(full);
         else if (entry.name.endsWith('.js')) {
-          const text = fs.readFileSync(full, 'utf8');
-          const bytes = Buffer.byteLength(text, 'utf8');
-          if (bytes <= 1024) continue;
-          const newlines = (text.match(/\n/g) || []).length;
-          if (newlines < Math.ceil(bytes / 400)) {
-            minifiedHits.push(`${path.relative(ROOT, full).replace(/\\/g, '/')} (${newlines + 1} lines, ${bytes} bytes)`);
+          const hit = minifiedSource(fs.readFileSync(full, 'utf8'));
+          if (hit) {
+            minifiedHits.push(`${path.relative(ROOT, full).replace(/\\/g, '/')} (${hit.lines} lines, ${hit.bytes} source bytes)`);
           }
         }
       }

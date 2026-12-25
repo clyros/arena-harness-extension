@@ -63,7 +63,7 @@ test('the recovered row and the clean row share one stable adoption id', () => {
 
 // Runs the real adoption loop over one row, with the rest of the page stubbed. This is the shape that made
 // the duplicate: a row already adopted from its clean snapshot is re-rendered with the concatenated text.
-function adoptionHarness(rowText, adoptedIds) {
+function adoptionHarness(rowText, adoptedIds, messageId = MESSAGE_ID) {
   // Only the loop and its small DOM helper are loaded; the payload helpers and the repair are injected so the
   // harness can count the nudge instead of needing the whole page world.
   const start = CONTENT.indexOf('function createPayloadTracker(tagsOf)');
@@ -95,22 +95,23 @@ function adoptionHarness(rowText, adoptedIds) {
     isComposerNode: () => false,
     isUserMessageRow: () => false,
     interruptedMessageIds: new Set(),
-    messageIdOf: () => MESSAGE_ID,
+    messageIdOf: () => messageId,
     hideCallText: () => {},
     adoptMessageIdentity: (_row, _selector, text) => ({
-      messageId: MESSAGE_ID,
+      messageId,
+      callOffset: 0,
       fingerprint: IDS.toolFingerprint(text),
       occurrence: 0,
     }),
     DsxAdoptIds: IDS,
     adoptedIds,
     adoptBlocks: new Map(),
-    nextAdoptId: () => 'fallback-1',
+    nextAdoptId: IDS.createAdoptIdFactory('fixture'),
     adoptSeq: 0,
     adoptedTexts: new Set(),
     postToPage: (message) => posted.push(message),
     chatSessionId: () => 'chat-a',
-    provider: { id: 'arena' },
+    provider: { id: 'arena', adoptIdentity: 'message-offset' },
     answerMangledReply: () => { nudges += 1; },
     recoverLiteralReads: real.recoverLiteralReads,
     mergedTagSyntax: real.mergedTagSyntax,
@@ -137,7 +138,7 @@ test('the first sighting still adopts one clean read and answers the broken payl
 });
 
 test('the mangled-row repair does not tell the model to repeat a read that already ran', () => {
-  const repair = CONTENT.slice(CONTENT.indexOf('  const MANGLED_OUTPUT = {'), CONTENT.indexOf('  // A row can be ambiguous for one paint'));
+  const repair = CONTENT.slice(CONTENT.indexOf('const MANGLED_OUTPUT = {'), CONTENT.indexOf('function createPayloadTracker('));
   assert.match(repair, /do not repeat a call whose result you already have/i);
   assert.doesNotMatch(repair, /so that call did not run/i, 'the salvaged read did run');
   assert.match(repair, /write it again as ONE complete tag/i, 'the dropped part still gets a rewrite path');
@@ -155,4 +156,51 @@ test('the identity is computed from the canonical text before a mangled row is a
   );
 });
 
-test('a recovered read is not repeated when its clean snapshot arrives', () => {  const h = adoptionHarness(MANGLED, new Set());  h.row.textContent = CLEAN;  h.adopt();  assert.equal(h.posted.length, 1);  assert.equal(h.nudges, 1);});test('a later complete call is admitted without repeating a salvaged read', () => {  const h = adoptionHarness(MANGLED, new Set());  const lt = String.fromCharCode(60);  const next = lt + 'dsx:shell timeout="10">echo ready' + lt + '/dsx:shell>';  h.row.textContent = CLEAN + '\n' + next;  h.adopt();  assert.equal(h.posted.length, 2);  assert.equal(h.posted[1].text, next);  h.adopt();  assert.equal(h.posted.length, 2);});test('a rejected partial edit does not permanently suppress its completed snapshot', () => {  const lt = String.fromCharCode(60), open = lt + 'dsx:edit path="background.js">';  const complete = open + lt + 'dsx:old >before' + lt + '/dsx:old>' + lt + 'dsx:new >after' + lt + '/dsx:new>' + lt + '/dsx:edit>';  const h = adoptionHarness(open + open + 'partial', new Set());  assert.equal(h.posted.length, 0);  h.row.textContent = complete;  h.adopt();  assert.equal(h.posted.length, 1);  assert.equal(h.posted[0].text, complete);  h.adopt();  assert.equal(h.posted.length, 1);});test('a newly added identical read retains a distinct adoption identity', () => {  const h = adoptionHarness(CLEAN, new Set());  h.row.textContent = CLEAN + '\n' + CLEAN;  h.adopt();  assert.equal(h.posted.length, 2);  assert.notEqual(h.posted[0].adoptId, h.posted[1].adoptId);  h.adopt();  assert.equal(h.posted.length, 2);});
+test('a recovered read is not repeated when its clean snapshot arrives', () => {
+  const h = adoptionHarness(MANGLED, new Set());
+  h.row.textContent = CLEAN;
+  h.adopt();
+  assert.equal(h.posted.length, 1);
+  assert.equal(h.nudges, 1);
+});
+
+test('a later complete call is admitted without repeating a salvaged read', () => {
+  const h = adoptionHarness(MANGLED, new Set());
+  const next = '<dsx:shell timeout="10">echo ready</dsx:shell>';
+  h.row.textContent = CLEAN + '\n' + next;
+  h.adopt();
+  assert.equal(h.posted.length, 2);
+  assert.equal(h.posted[1].text, next);
+  assert.equal(h.posted[1].messageId, MESSAGE_ID);
+  assert.equal(h.posted[1].callOffset, 1, 'the shell gets the second call ID in the page hook');
+  h.adopt();
+  assert.equal(h.posted.length, 2);
+});
+
+test('a rejected partial edit does not permanently suppress its completed snapshot', () => {
+  const open = '<dsx:edit path="background.js">';
+  const complete = open + '<dsx:old >before</dsx:old><dsx:new >after</dsx:new></dsx:edit>';
+  const h = adoptionHarness(open + open + 'partial', new Set());
+  h.adopt();
+  assert.equal(h.posted.length, 0);
+  assert.equal(h.nudges, 1);
+  h.row.textContent = complete;
+  h.adopt();
+  assert.equal(h.posted.length, 1);
+  assert.equal(h.posted[0].text, complete);
+  h.adopt();
+  assert.equal(h.posted.length, 1);
+});
+
+for (const messageId of [MESSAGE_ID, '']) {
+  test('an appended identical read runs once ' + (messageId ? 'with a message ID' : 'in an anonymous Direct row'), () => {
+    const h = adoptionHarness(CLEAN, new Set(), messageId);
+    h.row.textContent = CLEAN + '\n' + CLEAN;
+    h.adopt();
+    assert.equal(h.posted.length, 2);
+    assert.equal(h.posted[1].text, CLEAN);
+    assert.notEqual(h.posted[0].adoptId, h.posted[1].adoptId);
+    h.adopt();
+    assert.equal(h.posted.length, 2);
+  });
+}

@@ -36,15 +36,16 @@ function port() {
 }
 function worker(session = storage()) {
   const native = port();
+  const local = storage();
   const runtime = { id: 'ext', onInstalled: event(), onStartup: event(), onConnect: event(), connectNative: () => native,
     getManifest: () => ({ version: '1.0.0' }) };
-  vm.runInNewContext(source, { chrome: { runtime, storage: { local: storage(), session } }, crypto: require('node:crypto').webcrypto,
+  vm.runInNewContext(source, { chrome: { runtime, storage: { local, session } }, crypto: require('node:crypto').webcrypto,
     DsxUpdateCheck: require('../../extension/lib/update-check.js'), DsxProviders: require('../../extension/providers/registry.js') });
   function tab(tabId, documentId = `doc-${tabId}`) {
     const p = Object.assign(port(), { name: 'dsx-tab', sender: { id: runtime.id, origin: 'https://arena.ai', tab: { id: tabId }, documentId } });
     runtime.onConnect.fire(p);
     return p;
   }
-  return { session, native, tab };
+  return { session, native, tab, runtime, local };
 }
 module.exports = { worker };
