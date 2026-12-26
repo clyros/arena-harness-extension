@@ -82,6 +82,7 @@ By default, one message allows 20 tool calls, including reads. **Stop when tasks
 | **Not connected** | Run `node host/install.js` from this project, check that your browser was included and restart the browser. `npm run smoke-host` tests the host directly, independently of browser registration. |
 | **Reload page** | Reload the Arena tab so the page hook and extension reconnect. |
 | **Host outdated** | Register the host from the same version as the extension and restart the browser. |
+| **Slow background animation** | Open the extension’s appearance settings. Leave **Interactive lighting** off to avoid WebGL, or select **Quiet motion** for a still background. Choose **Apply appearance** to save. |
 
 ## Update or uninstall
 
@@ -93,7 +94,7 @@ By default, one message allows 20 tool calls, including reads. **Stop when tasks
 | Component | Value |
 |---|---|
 | Name | Arena Harness |
-| Version | `1.3.2` |
+| Version | `1.3.3` |
 | Firefox ID | `arena-harness@local` |
 | Chromium ID | `liojabmcfljghbjbocnkjjflokkmhbnn` |
 | Native host | `com.arena.harness.host` |

@@ -220,9 +220,9 @@ test('Liquid Glass Arena CSS tokens, ambient backdrop, composer framing, and ext
   assert.match(cardsJs, /backdrop-filter:/);
   assert.match(activityJs, /backdrop-filter:/);
   assert.match(activityJs, /dsx-corner-dock/);
-  assert.match(controlsJs, /'dsx-ambient'/);
-  assert.match(controlsJs, /ribbonLayer/);
-  assert.match(controlsJs, /getContext\('webgl'/);
+  assert.match(arenaCss, /dsx-ambient\s*\{\s*display: none !important/);
+  assert.doesNotMatch(controlsJs, /'dsx-ambient'|ribbonLayer|getContext\('webgl'/,
+    'mounting the toolbar must not run a second renderer hidden by the provider CSS');
   assert.match(contentJs, /dsx-ambient/);
   assert.match(contentJs, /dsx-corner-dock/);
   assert.match(contentJs, /dsx-recovery/);

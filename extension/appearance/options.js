@@ -6,9 +6,9 @@
   function normalize(value) {
     const v = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     return { theme: v.theme === 'default' ? 'default' : 'obsidian',
-      accent: 'iris', surface: 'smoke', quiet: v.quiet === true };
+      accent: 'iris', surface: 'smoke', quiet: v.quiet === true, interactive: v.interactive === true };
   }
-  const equal = (a, b) => a.theme === b.theme && a.quiet === b.quiet;
+  const equal = (a, b) => a.theme === b.theme && a.quiet === b.quiet && a.interactive === b.interactive;
   async function load(store) { return normalize((await store.get(KEY))[KEY]); }
   async function save(store, draft) { await store.set({ [KEY]: normalize(draft) }); }
 
@@ -16,7 +16,7 @@
     const $ = id => doc.getElementById(id);
     const form = $('controls'), controls = $('controls-inner'), folio = $('folio'),
       original = $('original'), quiet = $('quiet'), apply = $('apply'), reset = $('reset'),
-      status = $('status');
+      interactive = $('interactive'), status = $('status');
     let committed = normalize(null), draft = normalize(null), ready = false, writing = false;
     function draw() {
       const off = draft.theme === 'default', locked = !ready || writing;
@@ -25,6 +25,8 @@
       original.checked = off;
       quiet.checked = draft.quiet;
       quiet.disabled = locked || off;
+      interactive.checked = draft.interactive;
+      interactive.disabled = locked || off || draft.quiet;
       apply.disabled = locked || equal(draft, committed);
       reset.disabled = locked || off;
     }
@@ -33,13 +35,13 @@
       ? 'Settings saved: original site appearance.' : 'Settings saved: Storm Folio.';
     form.addEventListener('change', () => {
       if (!ready || writing) return;
-      draft = normalize({ theme: original.checked ? 'default' : 'obsidian', quiet: quiet.checked });
+      draft = normalize({ theme: original.checked ? 'default' : 'obsidian', quiet: quiet.checked, interactive: interactive.checked });
       draw();
       report(equal(draft, committed) ? savedText() : 'Unsaved changes. Choose Apply appearance to save.');
     });
     reset.addEventListener('click', () => {
       if (!ready || writing) return;
-      draft = normalize({ theme: 'default', quiet: draft.quiet });
+      draft = normalize({ ...draft, theme: 'default' });
       draw();
       report(equal(draft, committed) ? savedText() : 'Original selected. Choose Apply appearance to restore Arena’s styling.');
     });

@@ -63,7 +63,7 @@ logDiagnostic('worker-started');
 // stale startup repair. Content scripts read/apply preferences but never migrate.
 function normalizeAppearancePrefs(raw) {
   const v = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  return { theme: v.theme === 'default' ? 'default' : 'obsidian', accent: 'iris', surface: 'smoke', quiet: v.quiet === true };
+  return { theme: v.theme === 'default' ? 'default' : 'obsidian', accent: 'iris', surface: 'smoke', quiet: v.quiet === true, interactive: v.interactive === true };
 }
 function repairAppearancePreference() {
   let changedWhileReading = false;

@@ -27,6 +27,14 @@ Removed: `providers/{deepseek,qwen,claude,mimo,aimode,gemini}/`, the tests that 
 | Content-script blocks | fourteen | four |
 | Update check | on by default, upstream GitHub releases | off by default |
 
+## 1.3.3 — lighter Arena startup
+
+- Storm Folio starts with a still image and delays animation until after page load. The artwork now ships as separate local files so the browser can skip unused images.
+- Removed a hidden WebGL animation and grouped repeated layout checks during page loading into one per animation frame.
+- **Interactive lighting** is now optional in the extension’s appearance settings. It limits rendering resolution and frame rate. **Quiet motion** and system reduced motion keep the background still.
+
+This update changes the extension only. Reload the updated extension and refresh open Arena tabs.
+
 ## 1.3.2 — tool recovery and undo
 
 - A partial reply can finish an edit or append another tool call without repeating a read already recovered from the same row.
