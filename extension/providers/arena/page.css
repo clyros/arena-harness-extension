@@ -600,6 +600,9 @@ html.dark[data-obstudio-appearance="obsidian"] main[data-obstudio-scene="main"] 
     & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]) > div > div.flex.w-full.justify-between.gap-4.border-border-faint.border-t > div button[class~="hover:bg-surface-tertiary"]:not(:disabled):not([aria-disabled="true"]) {
       color: #a9b3a6 !important;
     }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]) > div > div.flex.w-full.justify-between.gap-4.border-border-faint.border-t > div button[class~="hover:bg-surface-tertiary"]:is(:disabled,[aria-disabled="true"]) {
+      color: var(--os-muted) !important;
+    }
     & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]) > div > div.flex.w-full.justify-between.gap-4.border-border-faint.border-t > div button[class~="hover:bg-surface-tertiary"]:not(:disabled):not([aria-disabled="true"]):is(:hover,:focus-visible,[aria-expanded="true"],[data-state="open"]) {
       background-color: var(--os-hover) !important;
       color: var(--os-ivory) !important;
