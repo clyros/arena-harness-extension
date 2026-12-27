@@ -169,22 +169,22 @@ html.dark main :is(.bg-surface-raised, .bg-surface-raised-alt, .bg-surface-raise
     background-color: #293328 !important;
     color: #f2ecdf !important;
   }
-  html.dark main.bg-background:has(form > .bg-surface-secondary .editor-content > .tiptap[contenteditable="true"]) h1.font-heading.text-text-secondary:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)) {
+  html.dark main.bg-background:has(.editor-content > .tiptap[contenteditable="true"]) h1.font-heading.text-text-secondary:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)) {
     color: #f2ecdf !important;
   }
-  html.dark main.bg-background:has(form > .bg-surface-secondary .editor-content > .tiptap[contenteditable="true"]) button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"])) {
+  html.dark main.bg-background:has(.editor-content > .tiptap[contenteditable="true"]) button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"])) {
     background-color: #101611 !important;
     color: #e4e7da !important;
   }
-  html.dark main.bg-background:has(form > .bg-surface-secondary .editor-content > .tiptap[contenteditable="true"]) button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"])):is(:hover, :focus-visible) {
+  html.dark main.bg-background:has(.editor-content > .tiptap[contenteditable="true"]) button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"])):is(:hover, :focus-visible) {
     background-color: #27332a !important;
     color: #f2ecdf !important;
   }
   /* Native suggestion divider and optional secondary copy; never alter live-region text. */
-  html.dark main.bg-background:has(form > .bg-surface-secondary .editor-content > .tiptap[contenteditable="true"]) li.border-border-faint.border-b:has(> button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"], [aria-expanded="true"], [aria-pressed="true"], [aria-invalid="true"], [data-state="open"]))) {
+  html.dark main.bg-background:has(.editor-content > .tiptap[contenteditable="true"]) li.border-border-faint.border-b:has(> button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"], [aria-expanded="true"], [aria-pressed="true"], [aria-invalid="true"], [data-state="open"]))) {
     border-color: #354037 !important;
   }
-  html.dark main.bg-background:has(form > .bg-surface-secondary .editor-content > .tiptap[contenteditable="true"]) button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"], [aria-expanded="true"], [aria-pressed="true"], [aria-invalid="true"], [data-state="open"])) > span:is(.text-text-secondary, .text-text-tertiary):not(:where([aria-live], [role="status"], [role="alert"], [aria-invalid="true"])) {
+  html.dark main.bg-background:has(.editor-content > .tiptap[contenteditable="true"]) button.body-sm.w-full.text-start.rounded-md[class~="hover:bg-surface-tertiary"]:not(:where(form *, dialog *, [role="dialog"] *, [role="alertdialog"] *, [role="menu"] *, [aria-haspopup], [disabled], [aria-disabled="true"], [aria-expanded="true"], [aria-pressed="true"], [aria-invalid="true"], [data-state="open"])) span:is(.text-text-secondary, .text-text-tertiary):not(:where([aria-live], [role="status"], [role="alert"], [aria-invalid="true"])) {
     color: #a9b3a6 !important;
   }
   /* Verified public homepage editorial card surfaces; no changes to their
@@ -423,7 +423,7 @@ dsx-ambient {
 @media (forced-colors: none) {
   @scope (html.dark[data-obstudio-appearance="obsidian"] body > div[class~="group/sidebar-wrapper"].flex.min-h-svh.w-full > main[data-obstudio-scene="main"].bg-background.relative.min-h-svh.w-full.flex-1.overflow-x-auto:has(> div.obstudio-layer[data-obstudio-owned-layer="storm"]):not(:has(> div.min-h-0.flex-1.overflow-hidden ~ div.min-h-0.flex-1.overflow-hidden)):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col ~ div.relative.flex.h-full.flex-col)):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] ~ div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"])):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col ~ div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col)):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col > div.order-2 ~ div.order-2)):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col > div.order-2 > div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border.border-border-faint[class~="transition-[border-color,box-shadow]"]:not(.border-border-medium) > div.flex.w-full.flex-col.items-start.justify-center.p-2 ~ div.flex.w-full.flex-col.items-start.justify-center.p-2)):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col > div.order-2 > div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border.border-border-faint[class~="transition-[border-color,box-shadow]"]:not(.border-border-medium) > div.flex.w-full.flex-col.items-start.justify-center.p-2 > div.flex.w-full.justify-between.gap-4.mt-2 ~ div.flex.w-full.justify-between.gap-4.mt-2)):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div[class~="md:absolute"][class~="md:inset-x-0"][class~="md:top-0"][class~="md:z-20"] ~ div[class~="md:absolute"][class~="md:inset-x-0"][class~="md:top-0"][class~="md:z-20"])):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div[class~="md:absolute"][class~="md:inset-x-0"][class~="md:top-0"][class~="md:z-20"] > div.from-surface-primary.bg-gradient-to-b.flex-shrink-0[class~="to-surface-primary/0"][class~="from-75%"] ~ div.from-surface-primary.bg-gradient-to-b.flex-shrink-0[class~="to-surface-primary/0"][class~="from-75%"])):not(:has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col > div.pointer-events-none.absolute.bottom-full.end-0.start-0.hidden.flex-col.items-center.pb-6[class~="md:flex"] ~ div.pointer-events-none.absolute.bottom-full.end-0.start-0.hidden.flex-col.items-center.pb-6[class~="md:flex"])):has(> div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col > div.order-2 > div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border.border-border-faint[class~="transition-[border-color,box-shadow]"]:not(.border-border-medium):only-child > div.flex.w-full.flex-col.items-start.justify-center.p-2 > div.flex.w-full.flex-col.items-start.justify-center > div.flex.w-full.items-end.gap-2 > div.min-w-0.flex-1[class~="min-h-[32px]"][class~="md:min-h-[80px]"] > div.editor-content[class~="max-h-[40vh]"][class~="min-h-[32px]"][class~="md:min-h-[80px]"] > div.tiptap.ProseMirror[contenteditable="true"]:only-child):not(:where([hidden], [hidden] *, [aria-hidden="true"], [aria-hidden="true"] *, [inert], [inert] *, dialog, dialog *, [role="dialog"], [role="dialog"] *, [role="alertdialog"], [role="alertdialog"] *, [role="alert"], [role="alert"] *, [role="status"], [role="status"] *, [aria-live], [aria-live] *, [role="menu"], [role="menu"] *))) to (dialog, [role="dialog"], [role="alertdialog"], [role="alert"], [role="status"], [aria-live], [role="menu"], [hidden], [inert], [aria-hidden="true"]) {
     :scope > div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div[class~="md:absolute"][class~="md:inset-x-0"][class~="md:top-0"][class~="md:z-20"] > div.from-surface-primary.bg-gradient-to-b.flex-shrink-0[class~="to-surface-primary/0"][class~="from-75%"]:not([data-obstudio-role]):not(:has([role="alert"], [role="status"], [aria-live], [role="dialog"], [role="alertdialog"], [role="menu"], dialog, [inert], [hidden])) {
-      background-color: var(--os-rail) !important;
+      background-color: transparent !important;
       background-image: none !important;
     }
     :scope > div.min-h-0.flex-1.overflow-hidden > div.relative.flex.h-full.flex-col > div.relative.flex.flex-1.flex-col.items-center.px-4[class~="md:justify-center"] > div[role="presentation"].relative.flex.w-full.max-w-2xl.flex-col > div.order-2 > div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border.border-border-faint[class~="transition-[border-color,box-shadow]"]:not(.border-border-medium):only-child > div.flex.w-full.flex-col.items-start.justify-center.p-2 > div.flex.w-full.justify-between.gap-4.mt-2:not([data-obstudio-role]):not(:has([role="alert"], [role="status"], [aria-live], [role="dialog"], [role="alertdialog"], [role="menu"], dialog, [inert], [hidden])) {
@@ -568,4 +568,101 @@ html.dark[data-obstudio-appearance="obsidian"] main[data-obstudio-scene="main"] 
 html.dark[data-obstudio-appearance="obsidian"] main[data-obstudio-scene="main"] > div[data-obstudio-scene="leaderboard-layout"] > div.min-h-0.w-full.flex-1.overflow-auto > div[class~="@container"] > div.mx-auto.w-full[class~="max-w-[1400px]"] > div.flex.flex-col.pt-10 > section.flex.flex-col.gap-6.pt-12 > div.bg-surface-primary.sticky.top-0.z-30.border-b.border-transparent.pb-2.pt-4[class~="-mb-4"][class~="-mt-4"]:has(> div[class~="group/rail"] > [role="tablist"][aria-label="Performance by categories"]):not(:where(dialog, dialog *, [role="dialog"], [role="dialog"] *, [role="alertdialog"], [role="alertdialog"] *, [role="alert"], [role="alert"] *, [role="status"], [role="status"] *, [aria-live], [aria-live] *, [inert], [inert] *, [aria-invalid="true"], [aria-invalid="true"] *)) {
   background-color: #0b100d !important;
 }
+}
+
+/* December 2026 landing: the composer is no longer wrapped in a form, and the
+   headline, suggestion rows and rail copy live in a flatter presentation tree.
+   Paint only the measured native surfaces; no layout, copy or behavior changes. */
+@media (forced-colors: none) {
+  html.dark[data-obstudio-appearance="obsidian"] main:has(.editor-content > .tiptap[contenteditable="true"]) {
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)) {
+      background-color: var(--os-surface) !important;
+      background-image: none !important;
+      border-color: var(--os-line) !important;
+      box-shadow: 0 3px 12px rgb(0 0 0 / 18%) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]):not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)):focus-within {
+      border-color: var(--os-focus) !important;
+    }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border .editor-content > .tiptap[contenteditable="true"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)) {
+      background-color: transparent !important;
+      color: var(--os-ivory) !important;
+      caret-color: var(--os-ivory);
+    }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border .editor-content > .tiptap[contenteditable="true"] > p.is-editor-empty:first-child::before {
+      color: #a9b3a6 !important;
+    }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]) > div > div.flex.w-full.justify-between.gap-4.border-border-faint.border-t {
+      border-color: var(--os-line) !important;
+    }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]) > div > div.flex.w-full.justify-between.gap-4.border-border-faint.border-t > div button[class~="hover:bg-surface-tertiary"]:not(:disabled):not([aria-disabled="true"]) {
+      color: #a9b3a6 !important;
+    }
+    & div.bg-surface-secondary.relative.w-full[class~="rounded-[14px]"].border:has(.editor-content > .tiptap[contenteditable="true"]) > div > div.flex.w-full.justify-between.gap-4.border-border-faint.border-t > div button[class~="hover:bg-surface-tertiary"]:not(:disabled):not([aria-disabled="true"]):is(:hover,:focus-visible,[aria-expanded="true"],[data-state="open"]) {
+      background-color: var(--os-hover) !important;
+      color: var(--os-ivory) !important;
+    }
+    & div.from-surface-primary.bg-gradient-to-b.flex-shrink-0[class~="to-surface-primary/0"][class~="from-75%"]:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)) {
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+    & h1.header-5xl:not(:where(dialog *, [role="dialog"] *, [role="alertdialog"] *)) {
+      color: var(--os-ivory) !important;
+    }
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-sidebar="sidebar"].bg-sidebar {
+    & :is(a,button)[class~="peer/menu-button"] {
+      color: var(--os-secondary) !important;
+      &:is(:hover,:focus-visible) { color: var(--os-ivory) !important; background-color: var(--os-hover) !important; }
+      &:is([aria-current="page"],[data-active="true"],[aria-expanded="true"],:active) { color: var(--os-ivory) !important; background-color: var(--os-selected) !important; }
+    }
+    & [data-sidebar="header"] {
+      color: var(--os-ivory) !important;
+      & button {
+        color: var(--os-secondary) !important;
+        &:is(:hover,:focus-visible) { color: var(--os-ivory) !important; background-color: var(--os-hover) !important; }
+      }
+    }
+    & [data-sidebar="group-label"] { color: var(--os-muted) !important; }
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-slot="tooltip-content"] {
+    background-color: var(--os-surface) !important;
+    color: var(--os-ivory) !important;
+    border: 1px solid var(--os-line) !important;
+    box-shadow: 0 10px 26px rgb(0 0 0 / 46%) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-slot="tooltip-content"] svg:is(.bg-header-primary,.fill-header-primary) {
+    background-color: var(--os-surface) !important;
+    fill: var(--os-surface) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] {
+    background-color: var(--os-surface) !important;
+    border-color: var(--os-line) !important;
+    color: var(--os-ivory) !important;
+    box-shadow: 0 16px 36px rgb(0 0 0 / 52%) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"] {
+    background-color: var(--os-surface) !important;
+    border-color: var(--os-line) !important;
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"]:is(:hover,:focus,[data-highlighted]) {
+    background-color: var(--os-hover) !important;
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"][data-state="checked"] {
+    background-color: var(--os-selected) !important;
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"] p.text-text-primary {
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"] p.text-text-tertiary {
+    color: var(--os-muted) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"] svg.text-text-secondary {
+    color: var(--os-secondary) !important;
+  }
 }

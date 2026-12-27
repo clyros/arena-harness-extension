@@ -3,7 +3,7 @@
    positioning, typography metrics, native controls or overlays are altered. */
 @media (forced-colors: none) {
   html[data-obstudio-appearance="obsidian"] [data-obstudio-role="header-chrome"] {
-    background-color: var(--os-rail) !important;
+    background-color: transparent !important;
     background-image: none !important;
   }
   html[data-obstudio-appearance="obsidian"] [data-obstudio-role="headline"] {
