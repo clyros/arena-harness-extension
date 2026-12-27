@@ -672,6 +672,9 @@ function backdrop(initial, main, sceneLease) {
     }
     function scheduleMotion(){
         if(!canAnimate()){cancelWarmup();return;}
+        // Non-interactive mode is the default: keep the single still frame.
+        // Decoding the 576-frame AVIF after idle stalls Arena on first load.
+        if(!canvas)return;
         if(warmed||delay!==null||idle!==null||document.readyState!=='complete')return;
         // Let Arena hydrate with just the still. Never decode the animated
         // fallback alongside the interactive textures during GPU startup.
@@ -712,7 +715,7 @@ function backdrop(initial, main, sceneLease) {
         // The animated backing is used only while the enhanced renderer is absent.
         lastModal=modalOpen();
         scheduleMotion();
-        const still=!warmed||!canAnimate()||(canvas&&!failed);
+        const still=!canvas||!warmed||!canAnimate()||!failed;
         const motionSupported=w.CSS?.supports?.('background-image','image-set(url("") type("image/avif"))');
         const stillImage='url("'+IDLE_ART.still+'")';
         const image=still||!motionSupported?stillImage:'url("'+IDLE_ART.motion+'"), '+stillImage;

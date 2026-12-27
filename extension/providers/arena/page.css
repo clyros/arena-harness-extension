@@ -322,6 +322,26 @@ html.dark main :is(.bg-surface-raised, .bg-surface-raised-alt, .bg-surface-raise
     --dsx-glass-elevated: #182019;
     --dsx-glass-blur-heavy: none;
   }
+  html.dark[data-obstudio-appearance="obsidian"] dsx-menus {
+    --dsx-menu-shadow: 0 18px 44px rgb(0 0 0 / 48%);
+    --dsx-menu-selected: #303b2f;
+    --dsx-menu-hover: #293328;
+    --dsx-menu-bar: linear-gradient(90deg, #718268 0%, #a8b39d 62%, #e5b76d 100%);
+  }
+  html.dark[data-obstudio-appearance="obsidian"] dsx-stats {
+    --dsx-stats-sweep: linear-gradient(90deg, transparent 0%, rgba(168, 179, 157, 0.75) 38%, rgba(242, 236, 223, 0.95) 50%, rgba(229, 183, 109, 0.75) 62%, transparent 100%);
+    --dsx-stats-hover-shadow: inset 0 0 0 1px #718268, 0 12px 30px rgb(0 0 0 / 42%);
+    --dsx-stats-gauge: linear-gradient(90deg, #718268 0%, #a8b39d 100%);
+    --dsx-stats-idle: #84d5a0;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] dsx-activity {
+    --dsx-activity-has-val: radial-gradient(60px 40px at 50% 0%, rgba(168, 179, 157, 0.28), transparent 75%), #131a14;
+    --dsx-activity-has-warn: radial-gradient(60px 40px at 50% 0%, rgba(229, 183, 109, 0.26), transparent 75%), #20261c;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] dsx-status {
+    --dsx-pill-active: radial-gradient(circle at 50% 45%, rgba(168, 179, 157, 0.42) 0%, rgba(113, 130, 104, 0.30) 54%, #0b100d 100%);
+    --dsx-pill-active-shadow: inset 0 0 0 1px #718268, 0 0 20px rgb(168 179 157 / 28%), 0 10px 26px rgb(0 0 0 / 52%);
+  }
   html.dark[data-obstudio-appearance="obsidian"] dsx-tooltip {
     --dsx-tooltip-opaque-background: #182019;
   }
@@ -667,5 +687,72 @@ html.dark[data-obstudio-appearance="obsidian"] main[data-obstudio-scene="main"] 
   }
   html.dark[data-obstudio-appearance="obsidian"] div[role="listbox"][data-mode-selector="true"] [role="option"] svg.text-text-secondary {
     color: var(--os-secondary) !important;
+  }
+}
+
+/* Native Arena popovers: Add files, Connections and the model picker. */
+@media (forced-colors: none) {
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] {
+    background-color: var(--os-surface) !important;
+    color: var(--os-ivory) !important;
+    border-color: var(--os-line) !important;
+    box-shadow: 0 18px 44px rgb(0 0 0 / 52%), 0 0 0 1px var(--os-line) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] div.bg-surface-secondary,
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] div.bg-surface-floating {
+    background-color: var(--os-surface) !important;
+    border-color: var(--os-line) !important;
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] div.bg-surface-floating {
+    background-color: var(--os-control) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] :is(.text-text-primary, p.text-base) {
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] .text-text-secondary {
+    color: var(--os-secondary) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] .text-text-tertiary {
+    color: var(--os-muted) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] .text-interactive-positive {
+    color: var(--os-focus) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] .text-interactive-link {
+    color: #e5b76d !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] input {
+    color: var(--os-ivory) !important;
+    caret-color: var(--os-ivory);
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] input::placeholder {
+    color: var(--os-muted) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] :is(div[class~="border-border-faint"], div[class~="border-border"]) {
+    border-color: var(--os-line) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] button[class~="hover:bg-surface-tertiary"] {
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] button[class~="hover:bg-surface-tertiary"]:is(:hover,:focus-visible) {
+    background-color: var(--os-hover) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] button[aria-pressed="true"] {
+    background-color: var(--os-hover) !important;
+    border-color: var(--os-line) !important;
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] button[aria-pressed="false"] {
+    border-color: var(--os-line) !important;
+    color: var(--os-secondary) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] [data-selected="true"] {
+    background-color: var(--os-hover) !important;
+    color: var(--os-ivory) !important;
+  }
+  html.dark[data-obstudio-appearance="obsidian"] [data-radix-popper-content-wrapper] > div[role="dialog"] button[class~="hover:bg-surface-secondary"]:is(:hover,:focus-visible) {
+    background-color: var(--os-hover) !important;
+    color: var(--os-ivory) !important;
   }
 }

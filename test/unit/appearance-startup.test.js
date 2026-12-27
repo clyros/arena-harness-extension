@@ -80,7 +80,7 @@ function openPage(prefs = {}, { hidden = false, reduced = false } = {}) {
   return page;
 }
 
-test('the default backdrop waits for load and idle time and batches hydration scans', () => {
+test('the default backdrop stays on the still frame and batches hydration scans', () => {
   const page = openPage();
   assert.match(page.layer.style.backgroundImage, /still\.webp/);
   assert.equal(page.timers.size, 0);
@@ -91,10 +91,12 @@ test('the default backdrop waits for load and idle time and batches hydration sc
   page.frames.flush();
   assert.equal(page.scans, before + 1);
   page.load();
+  assert.equal(page.timers.size, 0);
   page.timers.flush();
-  assert.doesNotMatch(page.layer.style.backgroundImage, /motion\.avif/);
   page.idle.flush();
-  assert.match(page.layer.style.backgroundImage, /motion\.avif/);
+  assert.doesNotMatch(page.layer.style.backgroundImage, /motion\.avif/);
+  assert.match(page.layer.style.backgroundImage, /still\.webp/);
+  assert.equal(page.idle.size, 0);
   assert.equal(page.contexts, 0);
 });
 
